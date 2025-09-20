@@ -21,9 +21,6 @@ from tasks.db_session import tasks_db_session
 
 
 class TasksService:
-    def __init__(self, document_id: uuid.UUID):
-        self.document_id = document_id
-
     @staticmethod
     def _create_vectorstore() -> Chroma:
         """"""
@@ -40,10 +37,10 @@ class TasksService:
             persist_directory=tasks_constants.VECTORS_DIR,
         )
 
-    async def build_index_from_text(self) -> None:
+    async def build_index_from_text(self, document_id: uuid.UUID) -> None:
         """"""
 
-        with open(src_constants.DOCUMENTS_DIR / self.document_id, encoding="utf-8") as document:
+        with open(src_constants.DOCUMENTS_DIR / document_id, encoding="utf-8") as document:
             text =  document.read()
 
         if not text.strip():
@@ -61,7 +58,7 @@ class TasksService:
         ids = [uuid.uuid4() for _ in range(len(chunks))]
         metadata = [
             {
-                "document_id": self.document_id,
+                "document_id": document_id,
                 "chunk_index": i,
                 "source": "uploaded_docx",
             }
@@ -78,7 +75,7 @@ class TasksService:
 
         async with tasks_db_session() as db_session:
             await DocumentDAO.update(
-                obj_id=self.document_id,
+                obj_id=document_id,
                 db_session=db_session,
                 values={"status": StatusEnum.completed}
             )

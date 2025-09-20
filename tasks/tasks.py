@@ -11,10 +11,9 @@ def index_document_task(document_id: uuid.UUID) -> None:
 
     """
 
-    indexing_service = TasksService(document_id=document_id)
-
+    service = TasksService()
     worker_loop.run_until_complete(
-        indexing_service.build_index_from_text()
+        service.build_index_from_text(document_id=document_id)
     )
 
 
@@ -26,4 +25,11 @@ def answer_question_task(
 ) -> None:
     """"""
 
-    indexing_service = TasksService(document_id=document_id)
+    service = TasksService()
+    worker_loop.run_until_complete(
+        service.answer_question(
+            document_id=document_id,
+            question_id=question_id,
+            question_text=question_text,
+        )
+    )
