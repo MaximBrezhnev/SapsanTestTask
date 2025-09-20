@@ -6,8 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import exceptions, constants
 from src import celery_worker
-from src.schemas import UploadedDocumentReadSchema
-from src.db.models import DocumentModel
+from src.schemas import UploadedDocumentReadSchema, QuestionCreateSchema, AskedQuestionReadSchema, StatusEnum
+from src.db.models import DocumentModel, QuestionModel
 
 
 class DocumentService:
@@ -43,4 +43,27 @@ class DocumentService:
 
         await db_session.commit()
         return UploadedDocumentReadSchema(id=document_id)
+
+    @staticmethod
+    async def ask_question(
+        question_data: QuestionCreateSchema,
+        document_id: uuid.UUID,
+        db_session: AsyncSession,
+    ) -> AskedQuestionReadSchema:
+        """"""
+
+        question_db = QuestionModel(
+            question_text=question_data.question_text, document_id=document_id,
+        )
+        db_session.add(question_db)
+
+        await celery_worker.send_task_async(
+            task_name=...,
+            kwargs={
+                "": ...
+            },
+        )
+
+        await db_session.commit()
+        return AskedQuestionReadSchema(id=question_db.id, status=StatusEnum.in_progress)
 

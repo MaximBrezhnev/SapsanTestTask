@@ -23,3 +23,10 @@ class QuestionCreateSchema(BaseModel):
     """Схема создания вопроса по документу."""
 
     question_text: str = Field(description="Текст вопроса по документу.")
+
+
+class AskedQuestionReadSchema(BaseModel):
+    """Схема отображения данных заданного вопроса."""
+
+    id:  uuid.UUID = Field(description="`id` заданного документа.")
+    status: StatusEnum = Field(description=StatusEnum.__doc__)

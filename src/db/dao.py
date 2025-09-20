@@ -14,15 +14,15 @@ class BaseDAO:
     model: Type[ModelType]
 
     @classmethod
-    async def update_status(
+    async def update(
         cls,
         obj_id: uuid.UUID,
-        status: StatusEnum,
         db_session: AsyncSession,
+        values: dict,
     ) -> None:
         """"""
 
-        stmt = update(cls.model).filter_by(id=obj_id).values(status=status)
+        stmt = update(cls.model).filter_by(id=obj_id).values(**values)
         await db_session.execute(stmt)
 
 

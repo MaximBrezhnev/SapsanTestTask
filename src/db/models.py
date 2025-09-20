@@ -1,5 +1,6 @@
 import uuid
 
+from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 
 from src.db.base import Base
@@ -40,4 +41,8 @@ class QuestionModel(Base):
     status: Mapped[str] = mapped_column(
         comment="Текущий статус обработки вопроса.",
         default=StatusEnum.in_progress,
+    )
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(column="documents.id", ondelete="CASCADE"),
+        comment="ID документа, по которому задан вопрос.",
     )
