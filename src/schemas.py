@@ -26,7 +26,20 @@ class QuestionCreateSchema(BaseModel):
 
 
 class AskedQuestionReadSchema(BaseModel):
-    """Схема отображения данных заданного вопроса."""
+    """Схема отображения данных вопроса после его отправки."""
 
-    id:  uuid.UUID = Field(description="`id` заданного документа.")
-    status: StatusEnum = Field(description=StatusEnum.__doc__)
+    id:  uuid.UUID = Field(description="`id` заданного вопроса.")
+
+
+class QuestionReadSchema(BaseModel):
+    """Схема отображения данных вопроса по документу."""
+
+    question_text: str = Field(
+        description="Текст вопроса по документу."
+    )
+    answer_text: str | None = Field(
+        description="Текст ответа, если он уже был сформирован."
+    )
+    status: StatusEnum = Field(
+        description=StatusEnum.__doc__,
+    )

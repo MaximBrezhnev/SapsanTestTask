@@ -2,11 +2,14 @@ import shutil
 import uuid
 
 from fastapi import UploadFile
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src import exceptions, constants
 from src import celery_worker
-from src.schemas import UploadedDocumentReadSchema, QuestionCreateSchema, AskedQuestionReadSchema, StatusEnum
+from src.db.dao import QuestionDAO
+from src.schemas import UploadedDocumentReadSchema, QuestionCreateSchema, AskedQuestionReadSchema, StatusEnum, \
+    QuestionReadSchema
 from src.db.models import DocumentModel, QuestionModel
 
 
@@ -35,7 +38,7 @@ class DocumentService:
         db_session.add(document_db)
 
         await celery_worker.send_task_async(
-            task_name="tasks.indexing.indexing_tasks.index_document_task",
+            task_name="tasks.tasks.index_document_task",
             kwargs={
                 "document_id": document_id
             },
@@ -52,18 +55,39 @@ class DocumentService:
     ) -> AskedQuestionReadSchema:
         """"""
 
-        question_db = QuestionModel(
-            question_text=question_data.question_text, document_id=document_id,
-        )
-        db_session.add(question_db)
+        try:
+            question_db = QuestionModel(
+                question_text=question_data.question_text, document_id=document_id,
+            )
+            db_session.add(question_db)
+            await db_session.commit()
+
+        except IntegrityError:
+            raise exceptions.DocumentNotFound from None
 
         await celery_worker.send_task_async(
-            task_name=...,
+            task_name="tasks.tasks.answer_question_task",
             kwargs={
-                "": ...
+                "question_id": question_db.id,
+                "question_text": question_db.question_text,
+                "document_id": document_id,
             },
         )
 
-        await db_session.commit()
-        return AskedQuestionReadSchema(id=question_db.id, status=StatusEnum.in_progress)
+        return AskedQuestionReadSchema(id=question_db.id)
 
+    @staticmethod
+    async def get_question(
+        question_id: uuid.UUID,
+        db_session: AsyncSession,
+    ) -> QuestionReadSchema:
+        """"""
+
+        question_data = await QuestionDAO.get_by_id(
+            question_id=question_id, db_session=db_session,
+        )
+
+        if question_data is None:
+            raise exceptions.QuestionNotFound
+
+        return QuestionReadSchema(**question_data)
