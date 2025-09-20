@@ -10,6 +10,11 @@ package-mode = false
 python = ">=3.12,<4.0"
 fastapi = "^0.116.2"
 pydantic-settings = "^2.10.1"
+celery = "^5.5.3"
+
+[tool.poetry.group.dev.dependencies]
+docx = "^0.2.4"
+langchain = "^0.3.27"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
