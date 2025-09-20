@@ -1,4 +1,7 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from src import src_constants
+
 
 class Settings(BaseSettings):
     # App
@@ -33,6 +36,6 @@ class Settings(BaseSettings):
             f"{self.RABBITMQ_HOST}:{self.RABBITMQ_PORT}/"
         )
 
-
+    model_config = SettingsConfigDict(env_file=src_constants.ENV_FILE, extra="allow")
 
 src_settings = Settings()

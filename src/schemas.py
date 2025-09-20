@@ -1,10 +1,11 @@
 import uuid
+from enum import Enum
 
 from pydantic import BaseModel, Field
 
 
 # MARK: Enum
-class StatusEnum:
+class StatusEnum(str, Enum):
     """Класс для выбора статуса индексации документа / ответа на вопрос по документу."""
 
     in_progress = "in_progress"
