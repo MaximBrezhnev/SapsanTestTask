@@ -8,12 +8,11 @@ from src.db.base import SessionLocal
 
 @asynccontextmanager
 async def tasks_db_session() -> AsyncGenerator[AsyncSession, None]:
-    """"
+    """
+    Открыть и вернуть асинхронную сессию SQLAlchemy при первом запуске генератора.
+
+    Закрыть при повторном запуске.
     """
 
     async with SessionLocal() as session:
-        try:
-            yield session
-        except Exception as ex:
-            await session.rollback()
-            raise ex
+        yield session
