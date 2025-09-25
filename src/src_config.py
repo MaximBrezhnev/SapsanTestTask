@@ -4,6 +4,8 @@ from src import src_constants
 
 
 class Settings(BaseSettings):
+    """Класс настроек пакета src."""
+
     # App
     APP_TITLE: str
 

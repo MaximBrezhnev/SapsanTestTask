@@ -2,7 +2,7 @@ import asyncio
 
 from celery import Celery
 
-from src.config import src_settings
+from src.src_config import src_settings
 
 celery_broker = Celery(broker=src_settings.RABBITMQ_URL)
 
