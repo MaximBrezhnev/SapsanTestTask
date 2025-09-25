@@ -1,3 +1,5 @@
 .env
 .idea
 docker-compose.localdb.yml
+vectors
+docs

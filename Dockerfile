@@ -1,7 +1,4 @@
-# -------------------------
-# Stage 1: Builder
-# -------------------------
-FROM python:3.12 AS builder
+FROM python:3.12-slim
 
 RUN mkdir app
 WORKDIR /app
@@ -25,15 +22,4 @@ RUN if [ "$ENV" = "api" ]; then \
     fi
 
 # Копируем весь код
-COPY . .
-
-# -------------------------
-# Stage 2: Runtime
-# -------------------------
-FROM python:3.12-slim AS runtime
-
-WORKDIR /app
-
-# Копируем зависимости из builder
-COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=builder /app /app
+COPY . /app

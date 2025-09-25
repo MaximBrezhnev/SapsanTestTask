@@ -12,18 +12,24 @@ fastapi = "^0.116.2"
 pydantic-settings = "^2.10.1"
 celery = "^5.5.3"
 asyncpg = "^0.30.0"
-
-[tool.poetry.group.worker.dependencies]
-docx = "^0.2.4"
-langchain = "^0.3.27"
-langchain-community = "^0.3.29"
-langchain-chroma = "^0.2.6"
-
-
-[tool.poetry.group.dev.dependencies]
+python-multipart = "^0.0.20"
+greenlet = "^3.2.4"
 alembic = "^1.16.5"
 psycopg2-binary = "^2.9.10"
+
+[tool.poetry.group.worker.dependencies]
+langchain = "^0.3.27"
+langchain-chroma = "^0.2.6"
+python-docx = "^1.2.0"
+langchain-gigachat = "^0.3.12"
+langchain-huggingface = "^0.3.1"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.13.2"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff.lint.per-file-ignores]
+"env.py" = ["F401", "F811"]
