@@ -5,9 +5,8 @@ from langchain.chains.retrieval_qa.base import RetrievalQA
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 from langchain_core.documents import Document as LangchainDocument
-from langchain_huggingface import HuggingFaceEndpointEmbeddings
 from langchain_gigachat import GigaChat
-
+from langchain_huggingface import HuggingFaceEndpointEmbeddings
 
 from src import src_constants
 from src.db.dao import DocumentDAO, QuestionDAO
@@ -47,32 +46,32 @@ class TasksService:
         return "\n".join(p.text for p in doc.paragraphs)
 
     @staticmethod
-    async def update_document_status(document_id: uuid.UUID, indexing_status: StatusEnum) -> None:
+    async def update_document_status(
+        document_id: uuid.UUID, indexing_status: StatusEnum
+    ) -> None:
         """Вызывать DAO для обновления статуса индексирования документа."""
 
         async with tasks_db_session() as db_session:
             await DocumentDAO.update(
                 obj_id=document_id,
                 db_session=db_session,
-                values={"indexing_status": indexing_status}
+                values={"indexing_status": indexing_status},
             )
             await db_session.commit()
 
     @staticmethod
-    async def update_question(question_id: uuid.UUID, status: StatusEnum, answer_text: str | None = None) -> None:
+    async def update_question(
+        question_id: uuid.UUID, status: StatusEnum, answer_text: str | None = None
+    ) -> None:
         """Вызывать DAO для обновления данных ответа на вопрос."""
 
         values = {"status": status}
         if answer_text is not None:
-            values.update(
-                {"answer_text": answer_text}
-            )
+            values.update({"answer_text": answer_text})
 
         async with tasks_db_session() as db_session:
             await QuestionDAO.update(
-                obj_id=question_id,
-                db_session=db_session,
-                values=values
+                obj_id=question_id, db_session=db_session, values=values
             )
             await db_session.commit()
 
@@ -98,7 +97,9 @@ class TasksService:
             raise ValueError("Не удалось разбить текст на чанки")
 
         documents = [
-            LangchainDocument(page_content=chunk, metadata={"document_id": str(document_id)})
+            LangchainDocument(
+                page_content=chunk, metadata={"document_id": str(document_id)}
+            )
             for chunk in chunks
         ]
         ids = [str(uuid.uuid4()) for _ in range(len(chunks))]
@@ -106,14 +107,12 @@ class TasksService:
         vectorstore = self._create_vectorstore()
         vectorstore.add_documents(documents=documents, ids=ids)
 
-        await self.update_document_status(document_id=document_id, indexing_status=StatusEnum.completed)
-
+        await self.update_document_status(
+            document_id=document_id, indexing_status=StatusEnum.completed
+        )
 
     async def answer_question(
-        self,
-        question_id: uuid.UUID,
-        document_id: uuid.UUID,
-        question_text: str
+        self, question_id: uuid.UUID, document_id: uuid.UUID, question_text: str
     ) -> None:
         """
         Ответить на вопрос по индексированному документу.
@@ -125,24 +124,30 @@ class TasksService:
         retriever = vectorstore.as_retriever(
             search_kwargs={
                 "k": tasks_settings.VECTORSTORE_TOP_K,
-                "filter": {"document_id": str(document_id)}
+                "filter": {"document_id": str(document_id)},
             }
         )
 
         llm = GigaChat(
             model="GigaChat-2-Max",
             credentials=tasks_settings.GIGACHAT_CREDENTIALS,
-            verify_ssl_certs=False
+            verify_ssl_certs=False,
         )
 
         qa_chain = RetrievalQA.from_chain_type(
             llm=llm,
             chain_type="stuff",
             retriever=retriever,
-            return_source_documents=False
+            return_source_documents=False,
         )
 
-        result = qa_chain.invoke({"query": tasks_settings.LLM_PROMPT.format(question=question_text)})
+        result = qa_chain.invoke(
+            {"query": tasks_settings.LLM_PROMPT.format(question=question_text)}
+        )
         answer_text = result.get("result", "").strip()
 
-        await self.update_question(question_id=question_id, answer_text=answer_text, status=StatusEnum.completed)
+        await self.update_question(
+            question_id=question_id,
+            answer_text=answer_text,
+            status=StatusEnum.completed,
+        )

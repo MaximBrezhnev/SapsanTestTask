@@ -12,10 +12,7 @@ from tasks.service import TasksService
     max_retries=tasks_constants.CELERY_DEFAULT_MAX_RETRIES,
     default_retry_delay=tasks_constants.CELERY_DEFAULT_RETRY_DELAY,
 )
-def index_document_task(
-    self,
-    document_id: uuid.UUID
-) -> None:
+def index_document_task(self, document_id: uuid.UUID) -> None:
     """
     Фоновая задача индексации документа.
     """
@@ -31,8 +28,7 @@ def index_document_task(
         if self.request.retries == self.max_retries:
             worker_loop.run_until_complete(
                 service.update_document_status(
-                    document_id=document_id,
-                    indexing_status=StatusEnum.error
+                    document_id=document_id, indexing_status=StatusEnum.error
                 )
             )
 
@@ -80,7 +76,6 @@ def answer_question_task(
         )
     except Exception as exc:
         if self.request.retries == self.max_retries:
-
             worker_loop.run_until_complete(
                 service.update_question(
                     question_id=question_id,

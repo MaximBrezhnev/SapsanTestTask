@@ -1,25 +1,29 @@
 import uuid
 
-from fastapi import APIRouter, status, UploadFile, File
+from fastapi import APIRouter, File, UploadFile, status
 from fastapi.params import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.schemas import UploadedDocumentReadSchema, QuestionCreateSchema, AskedQuestionReadSchema, QuestionReadSchema
 from src.dependencies import get_db_session
+from src.schemas import (
+    AskedQuestionReadSchema,
+    QuestionCreateSchema,
+    QuestionReadSchema,
+    UploadedDocumentReadSchema,
+)
 from src.service import DocumentService
 
 documents_router = APIRouter(prefix="/documents")
 
+
 @documents_router.post(
-    path="",
-    status_code=status.HTTP_201_CREATED,
-    summary="Загрузить документ"
+    path="", status_code=status.HTTP_201_CREATED, summary="Загрузить документ"
 )
 async def upload_document(
     document: UploadFile = File(
         description="Файл в формате `.docx` для загрузки",
     ),
-    db_session: AsyncSession = Depends(get_db_session)
+    db_session: AsyncSession = Depends(get_db_session),
 ) -> UploadedDocumentReadSchema:
     """
     Загрузить документ.
@@ -33,19 +37,20 @@ async def upload_document(
     """
 
     return await DocumentService.upload_document(
-        db_session=db_session, document=document,
+        db_session=db_session,
+        document=document,
     )
 
 
 @documents_router.post(
     path="/{document_id}/question",
     status_code=status.HTTP_201_CREATED,
-    summary="Задать вопрос"
+    summary="Задать вопрос",
 )
 async def ask_question(
     question_data: QuestionCreateSchema,
     document_id: uuid.UUID,
-    db_session: AsyncSession = Depends(get_db_session)
+    db_session: AsyncSession = Depends(get_db_session),
 ) -> AskedQuestionReadSchema:
     """
     Задать вопрос по документу с переданным `document_id`.
@@ -67,11 +72,10 @@ async def ask_question(
 @documents_router.get(
     path="/questions/{question_id}",
     status_code=status.HTTP_200_OK,
-    summary="Получить данные вопроса"
+    summary="Получить данные вопроса",
 )
 async def get_question(
-    question_id: uuid.UUID,
-    db_session: AsyncSession = Depends(get_db_session)
+    question_id: uuid.UUID, db_session: AsyncSession = Depends(get_db_session)
 ) -> QuestionReadSchema:
     """
     Получить данные вопроса с переданным `question_id`.

@@ -8,6 +8,7 @@ class InvalidDocumentExtension(HTTPException):
             detail="Некорректное расширение документа. Допустим только формат `docx`.",
         )
 
+
 class DocumentNotFound(HTTPException):
     def __init__(self):
         super().__init__(
@@ -15,9 +16,10 @@ class DocumentNotFound(HTTPException):
             detail="Документ с переданным `id` не найден.",
         )
 
+
 class QuestionNotFound(HTTPException):
     def __init__(self):
         super().__init__(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Вопрос с переданным `id` не найден."
+            detail="Вопрос с переданным `id` не найден.",
         )

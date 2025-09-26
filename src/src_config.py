@@ -40,4 +40,5 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=src_constants.ENV_FILE, extra="allow")
 
+
 src_settings = Settings()

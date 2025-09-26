@@ -21,22 +21,15 @@ class DocumentModel(Base):
     )
 
 
-
 class QuestionModel(Base):
     """Модель вопроса по документу."""
 
     __tablename__ = "questions"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        primary_key=True,
-        default=uuid.uuid4
-    )
-    question_text: Mapped[str] = mapped_column(
-        comment="Текст вопроса по документу."
-    )
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    question_text: Mapped[str] = mapped_column(comment="Текст вопроса по документу.")
     answer_text: Mapped[str] = mapped_column(
-        nullable=True,
-        comment="Текст ответа на вопрос по документу."
+        nullable=True, comment="Текст ответа на вопрос по документу."
     )
     status: Mapped[str] = mapped_column(
         comment="Текущий статус обработки вопроса.",

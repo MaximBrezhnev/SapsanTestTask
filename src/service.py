@@ -2,16 +2,17 @@ import shutil
 import uuid
 
 from fastapi import UploadFile
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import tasks.service
-from src import exceptions, src_constants
-from src import celery_broker
-from src.db.dao import QuestionDAO, DocumentDAO
-from src.schemas import UploadedDocumentReadSchema, QuestionCreateSchema, AskedQuestionReadSchema, StatusEnum, \
-    QuestionReadSchema
+from src import celery_broker, exceptions, src_constants
+from src.db.dao import DocumentDAO, QuestionDAO
 from src.db.models import DocumentModel, QuestionModel
+from src.schemas import (
+    AskedQuestionReadSchema,
+    QuestionCreateSchema,
+    QuestionReadSchema,
+    UploadedDocumentReadSchema,
+)
 
 
 class DocumentService:
@@ -49,9 +50,7 @@ class DocumentService:
 
         await celery_broker.send_task_async(
             task_name="tasks.tasks.index_document_task",
-            kwargs={
-                "document_id": document_id
-            },
+            kwargs={"document_id": document_id},
         )
 
         await db_session.commit()
@@ -74,13 +73,15 @@ class DocumentService:
         """
 
         document_exists = await DocumentDAO.check_if_completed_doc_exists(
-            document_id=document_id, db_session=db_session,
+            document_id=document_id,
+            db_session=db_session,
         )
         if not document_exists:
             raise exceptions.DocumentNotFound
 
         question_db = QuestionModel(
-            question_text=question_data.question_text, document_id=document_id,
+            question_text=question_data.question_text,
+            document_id=document_id,
         )
         db_session.add(question_db)
         await db_session.commit()
@@ -109,7 +110,8 @@ class DocumentService:
         """
 
         question_data = await QuestionDAO.get_by_id(
-            question_id=question_id, db_session=db_session,
+            question_id=question_id,
+            db_session=db_session,
         )
 
         if question_data is None:
